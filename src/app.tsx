@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { Estado } from './formatos'
+import { Abertura } from './abertura'
 import { carregar, salvar } from './estado'
 import { Ajustes, backupAtrasado } from './telas/ajustes'
 import { Dieta } from './telas/dieta'
@@ -20,6 +21,7 @@ export function App() {
   const [estado, setEstado] = useState(carregar)
   const [aba, setAba] = useState<Aba>(() => (sessionStorage.getItem('aba') as Aba) || 'dieta')
   const [pendente, setPendente] = useState<string | null>(null)
+  const [abertura, setAbertura] = useState(true)
   const atualizar = (f: (e: Estado) => Estado) => setEstado(f)
 
   useEffect(() => salvar(estado), [estado])
@@ -38,6 +40,7 @@ export function App() {
 
   return (
     <>
+      {abertura && <Abertura fim={() => setAbertura(false)} />}
       {aba === 'dieta' && <Dieta dieta={estado.dieta} />}
       {aba === 'treino' && <Treino estado={estado} atualizar={atualizar} />}
       {aba === 'progresso' && <Progresso estado={estado} atualizar={atualizar} />}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { Dieta as TDieta } from '../formatos'
+import { emUnidades, equivalentes, NOME_MACRO, reconhecer } from '../trocas'
 import { Folha, Icone } from '../ui'
 import './dieta.css'
 
@@ -138,6 +139,7 @@ export function Dieta({ dieta }: { dieta: TDieta | null }) {
                 <li key={k}>{o}</li>
               ))}
             </ul>
+            <MaisTrocas key={troca.troca} base={dieta.trocas[troca.troca].base} />
             <button class="botao" onClick={() => setTroca(null)}>
               Fechar
             </button>
@@ -154,5 +156,50 @@ function Meta({ valor, unidade }: { valor: string; unidade: string }) {
       <dt class="mudo">{unidade}</dt>
       <dd class="num">{valor}</dd>
     </div>
+  )
+}
+
+/** Trocas calculadas pela Tabela TACO, além das que vieram na dieta. */
+function MaisTrocas({ base }: { base: string }) {
+  const [aberto, setAberto] = useState(false)
+  const ref = reconhecer(base)
+  if (!ref) return null
+  if (!aberto)
+    return (
+      <button class="botao secundario mais-trocas" onClick={() => setAberto(true)}>
+        Ver mais trocas
+      </button>
+    )
+
+  const e = equivalentes(ref)
+  const mesmo = e.macro === 'p' ? 'mesma proteína' : 'mesmo carboidrato'
+  return (
+    <section class="mais-trocas">
+      <h3>Mais trocas</h3>
+      <p class="mudo">
+        Equivalentes a {ref.gramas} g de {ref.alimento.nome.toLowerCase()} ({e.kcal} kcal
+        {e.valorMacro !== null && <>, {e.valorMacro} g de {NOME_MACRO[e.macro]}</>}).
+      </p>
+      <ul>
+        {e.lista.map((x) => (
+          <li key={x.alimento.id}>
+            <span class="nome">{x.alimento.nome}</span>
+            {x.gMacro !== null && (
+              <span class="qtd">
+                <b class="num">{x.gMacro} g</b> {mesmo}
+                {emUnidades(x.alimento, x.gMacro) && <span class="mudo"> {emUnidades(x.alimento, x.gMacro)}</span>}
+              </span>
+            )}
+            <span class="qtd">
+              <b class="num">{x.gKcal} g</b> mesmas kcal
+              {emUnidades(x.alimento, x.gKcal) && <span class="mudo"> {emUnidades(x.alimento, x.gKcal)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="fonte mudo">
+        Calculado com a Tabela TACO (Unicamp) e pesos de unidade da Faculdade de Nutrição da UFG. São aproximações: as trocas da sua dieta vêm primeiro.
+      </p>
+    </section>
   )
 }

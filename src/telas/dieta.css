@@ -179,3 +179,51 @@ button.item:active .alimento {
   font-size: var(--t-m);
   border-top: 1px solid var(--linha);
 }
+
+/* Mais trocas (Tabela TACO) */
+.botao.mais-trocas {
+  margin: 4px 0 0;
+  color: var(--acento);
+}
+
+section.mais-trocas {
+  margin: 20px 0 8px;
+}
+
+.mais-trocas h3 {
+  font-size: var(--t-m);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.mais-trocas > .mudo {
+  font-size: var(--t-s);
+  margin-bottom: 8px;
+}
+
+.mais-trocas li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.mais-trocas .nome {
+  font-weight: 500;
+}
+
+.mais-trocas .qtd {
+  font-size: var(--t-s);
+  color: var(--tinta-2);
+}
+
+.mais-trocas .qtd b {
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.mais-trocas .fonte {
+  margin-top: 12px;
+  font-size: var(--t-xs);
+}

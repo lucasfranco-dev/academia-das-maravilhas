@@ -35,7 +35,7 @@ Cada celular tem um perfil só: cada um importa a própria dieta e o próprio tr
 
 ## No dia a dia
 
-- **Dieta:** refeições por horário, com a atual ou a próxima em azul. Toque num alimento com ⇄ para ver as trocas. As orientações ficam no fim da tela.
+- **Dieta:** refeições por horário, com a atual ou a próxima em azul. Toque num alimento com ⇄ para ver as trocas. Em **Ver mais trocas**, o app calcula outras opções do mesmo grupo pela Tabela TACO (Unicamp), com a quantidade que mantém o macro principal e a que mantém as calorias. As orientações ficam no fim da tela.
 - **Treino:** abre no dia de hoje. Toque no GIF para ver o exercício maior. Anote carga e repetições: os campos já vêm com a última vez. Marque ✓ em cada série para começar o descanso, e toque em **Finalizar treino** no fim.
 - **Progresso:** registre o peso nas pesagens que a sua dieta pede. Ali você vê a média semanal comparada à meta da dieta, o histórico dos treinos e a evolução de carga em cada exercício.
 

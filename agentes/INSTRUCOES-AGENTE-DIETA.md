@@ -70,7 +70,7 @@ Substituições equivalentes. Cada troca tem uma chave curta (minúsculas, sem a
 }
 ```
 
-- `base`: o alimento e a quantidade de referência.
+- `base`: o alimento e a quantidade de referência, de preferência em gramas, como `"Arroz 200 g"` ou `"Frango 150 g"`. Ovos, pão francês e frutas também podem vir em unidades (`"3 ovos"`, `"1 banana"`). Com isso, o botão "Ver mais trocas" do app calcula outras opções equivalentes pela Tabela TACO.
 - `opcoes`: pelo menos 1, cada uma já com a quantidade equivalente.
 - Toda chave usada num item precisa existir em `trocas`; senão o app recusa o arquivo. Uma troca pode ser usada por vários itens (ex.: `"pao"` no pré-treino e no café).
 - Só ligue um item a uma troca se as quantidades da troca valerem para aquele item.

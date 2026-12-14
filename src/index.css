@@ -264,3 +264,9 @@ button {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+.botao.secundario {
+  margin-top: 8px;
+  background: none;
+  color: var(--tinta-2);
+}
