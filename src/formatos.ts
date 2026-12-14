@@ -1,6 +1,11 @@
 // Formatos dos arquivos importados (dieta, treino, backup) e a validação deles.
 // Este arquivo é a fonte da verdade: as instruções dos agentes descrevem exatamente isto.
 import { z } from 'zod'
+import catalogo from './catalogo.json'
+
+export type ExercicioCatalogo = (typeof catalogo)[number]
+export const exercicioPorId = new Map(catalogo.map((e) => [e.id, e]))
+export const gifUrl = (id: string) => `https://static.exercisedb.dev/media/${id}.gif`
 
 z.config(z.locales.ptBR())
 z.config({ customError: (i) => (i.code === 'invalid_type' && i.input === undefined ? 'campo obrigatório' : undefined) })
@@ -76,13 +81,26 @@ const diaTreino = z.union([
   z.strictObject({ titulo: texto, exercicios: z.array(exercicio).min(1) }),
 ])
 
-export const treinoSchema = z.strictObject({
-  tipo: z.literal('treino'),
-  versao: z.literal(1),
-  nome: texto,
-  criadoEm: data,
-  dias: z.partialRecord(z.enum(DIAS), diaTreino), // dia ausente = descanso
-})
+export const treinoSchema = z
+  .strictObject({
+    tipo: z.literal('treino'),
+    versao: z.literal(1),
+    nome: texto,
+    criadoEm: data,
+    dias: z.partialRecord(z.enum(DIAS), diaTreino), // dia ausente = descanso
+  })
+  .superRefine((t, ctx) => {
+    for (const [dia, d] of Object.entries(t.dias))
+      if (d && 'exercicios' in d)
+        d.exercicios.forEach((e, i) => {
+          if (!exercicioPorId.has(e.id))
+            ctx.addIssue({
+              code: 'custom',
+              path: ['dias', dia, 'exercicios', i, 'id'],
+              message: `exercício "${e.id}" não existe no catálogo`,
+            })
+        })
+  })
 
 // ---------- Registros e backup ----------
 

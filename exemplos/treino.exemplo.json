@@ -7,23 +7,23 @@
     "segunda": {
       "titulo": "Peito e tríceps",
       "exercicios": [
-        { "id": "supino-reto-barra", "series": 4, "repeticoes": "8–10", "descansoSeg": 90, "obs": "Descida controlada, 2 s" },
-        { "id": "triceps-corda", "series": 3, "repeticoes": "12", "descansoSeg": 60 }
+        { "id": "EIeI8Vf", "series": 4, "repeticoes": "8–10", "descansoSeg": 90, "obs": "Descida controlada, 2 s" },
+        { "id": "dU605di", "series": 3, "repeticoes": "12", "descansoSeg": 60 }
       ]
     },
     "terca": {
       "titulo": "Costas e bíceps",
       "exercicios": [
-        { "id": "puxada-frente", "series": 4, "repeticoes": "10", "descansoSeg": 90 },
-        { "id": "rosca-direta", "series": 3, "repeticoes": "10–12", "descansoSeg": 60 }
+        { "id": "RVwzP10", "series": 4, "repeticoes": "10", "descansoSeg": 90 },
+        { "id": "25GPyDY", "series": 3, "repeticoes": "10–12", "descansoSeg": 60 }
       ]
     },
     "quarta": { "descanso": true, "titulo": "Descanso ativo: caminhada leve" },
     "quinta": {
       "titulo": "Pernas",
       "exercicios": [
-        { "id": "agachamento-livre", "series": 4, "repeticoes": "8", "descansoSeg": 120 },
-        { "id": "prancha", "series": 3, "repeticoes": "40 s", "descansoSeg": 45 }
+        { "id": "iYzB0Cz", "series": 4, "repeticoes": "8", "descansoSeg": 120 },
+        { "id": "VBAWRPG", "series": 3, "repeticoes": "40 s", "descansoSeg": 45 }
       ]
     }
   }

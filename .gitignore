@@ -27,3 +27,4 @@ dist-ssr
 PLANO.md
 pessoal/
 .playwright-mcp/
+scripts/exercisedb-raw.json

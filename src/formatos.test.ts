@@ -60,6 +60,12 @@ describe('lerArquivo', () => {
     expect(e).toMatch(/dias › segunda/)
   })
 
+  it('treino: exercício fora do catálogo', () => {
+    const t = JSON.parse(ler('treino.exemplo.json'))
+    t.dias.terca.exercicios[1].id = 'naoexiste'
+    expect(erros(t)).toEqual([expect.stringMatching(/^dias › terca › exercicios\[2\] › id: exercício "naoexiste" não existe no catálogo$/)])
+  })
+
   it('backup: ida e volta do estado', () => {
     const backup = {
       tipo: 'backup',
