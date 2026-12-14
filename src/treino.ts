@@ -10,11 +10,13 @@ export type Rascunho = {
   descansoTotal?: number // segundos
 }
 
+export const CHAVE_RASCUNHO = 'academia:rascunho'
+
 export const NOME_DIA: Record<DiaSemana, string> = {
   segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado', domingo: 'Domingo',
 }
 
-export const hojeISO =(d = new Date()) => d.toLocaleDateString('sv-SE') // AAAA-MM-DD local
+export const hojeISO = (d = new Date()) => d.toLocaleDateString('sv-SE') // AAAA-MM-DD local
 export const diaDaSemana = (d = new Date()): DiaSemana => DIAS[(d.getDay() + 6) % 7]
 
 const numero = (s: string) => Number(s.replace(',', '.')) || 0

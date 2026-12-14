@@ -76,10 +76,13 @@ const exercicio = z.strictObject({
   obs: texto.optional(),
 })
 
-const diaTreino = z.union([
-  z.strictObject({ descanso: z.literal(true), titulo: texto.optional() }),
-  z.strictObject({ titulo: texto, exercicios: z.array(exercicio).min(1) }),
-])
+const diaTreino = z.union(
+  [
+    z.strictObject({ descanso: z.literal(true), titulo: texto.optional() }),
+    z.strictObject({ titulo: texto, exercicios: z.array(exercicio).min(1) }),
+  ],
+  { error: 'cada dia precisa de "titulo" e "exercicios", ou ser { "descanso": true }' },
+)
 
 export const treinoSchema = z
   .strictObject({

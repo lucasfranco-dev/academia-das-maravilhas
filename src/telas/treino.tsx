@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { DIAS, exercicioPorId, gifUrl, type DiaSemana, type Estado, type ExercicioCatalogo } from '../formatos'
 import {
   anterior,
+  CHAVE_RASCUNHO,
   diaDaSemana,
   fecharRascunhoAntigo,
   formatarSerie,
@@ -15,7 +16,6 @@ import {
 import { Folha } from '../ui'
 import './treino.css'
 
-const CHAVE = 'academia:rascunho'
 const ROTULO: Record<DiaSemana, string> = {
   segunda: 'seg', terca: 'ter', quarta: 'qua', quinta: 'qui', sexta: 'sex', sabado: 'sáb', domingo: 'dom',
 }
@@ -27,7 +27,7 @@ export function Treino({ estado, atualizar }: Props) {
   const hoje = hojeISO()
   const [dia, setDia] = useState<DiaSemana>(diaDaSemana)
   const [rascunho, setRascunho] = useState<Rascunho>(() => {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Rascunho | null
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null') as Rascunho | null
     return salvo?.data === hoje ? salvo : { data: hoje, dias: {} }
   })
   const [ampliado, setAmpliado] = useState<{ ex: ExercicioCatalogo; obs?: string } | null>(null)
@@ -35,12 +35,12 @@ export function Treino({ estado, atualizar }: Props) {
 
   // treino de outro dia que ficou sem finalizar vira sessão
   useEffect(() => {
-    const antigo = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Rascunho | null
+    const antigo = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null') as Rascunho | null
     const novas = fecharRascunhoAntigo(antigo, treino, hoje)
     if (novas.length) atualizar((e) => ({ ...e, sessoes: [...e.sessoes, ...novas] }))
   }, [])
 
-  useEffect(() => localStorage.setItem(CHAVE, JSON.stringify(rascunho)), [rascunho])
+  useEffect(() => localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(rascunho)), [rascunho])
   useEffect(() => baixarGifs(treino), [treino])
   useManterTelaLigada(Object.values(rascunho.dias).some((d) => d?.some((ex) => ex?.some((s) => s.feito))))
 

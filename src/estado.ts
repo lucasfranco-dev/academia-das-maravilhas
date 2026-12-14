@@ -1,7 +1,50 @@
 // Estado do app: um objeto só, salvo inteiro no localStorage a cada mudança.
-import { estadoSchema, lerArquivo, type Estado } from './formatos'
+import { DIAS, estadoSchema, lerArquivo, type Arquivo, type Backup, type Estado, type Sessao } from './formatos'
+import { paraSessao, type Rascunho } from './treino'
 
 const CHAVE = 'academia:v1'
+const MAX_ANTERIORES = 10
+
+/** Aplica um arquivo importado. O plano substituído vai para "anteriores". */
+export function aplicarArquivo(e: Estado, a: Arquivo, rascunho: Rascunho | null): Estado {
+  if (a.tipo === 'backup') return a.dados.estado
+  if (a.tipo === 'dieta')
+    return {
+      ...e,
+      dieta: a.dados,
+      anteriores: { ...e.anteriores, dietas: e.dieta ? [e.dieta, ...e.anteriores.dietas].slice(0, MAX_ANTERIORES) : e.anteriores.dietas },
+    }
+  // treino novo: o que estava em andamento no treino antigo é salvo antes de trocar
+  const t = e.treino
+  return {
+    ...e,
+    treino: a.dados,
+    sessoes: [...e.sessoes, ...emAndamento(t, rascunho)],
+    anteriores: { ...e.anteriores, treinos: t ? [t, ...e.anteriores.treinos].slice(0, MAX_ANTERIORES) : e.anteriores.treinos },
+  }
+}
+
+const emAndamento = (t: Estado['treino'], r: Rascunho | null) =>
+  t && r ? DIAS.map((d) => paraSessao(r, d, t)).filter((s): s is Sessao => !!s) : []
+
+/** Volta a usar um plano anterior; o atual entra no lugar dele na lista. */
+export function usarAnterior(e: Estado, tipo: 'dieta' | 'treino', i: number, rascunho: Rascunho | null = null): Estado {
+  if (tipo === 'treino') e = { ...e, sessoes: [...e.sessoes, ...emAndamento(e.treino, rascunho)] }
+  const lista = tipo === 'dieta' ? [...e.anteriores.dietas] : [...e.anteriores.treinos]
+  const [escolhido] = lista.splice(i, 1)
+  const atual = e[tipo]
+  if (atual) lista.unshift(atual as never)
+  return tipo === 'dieta'
+    ? { ...e, dieta: escolhido as Estado['dieta'], anteriores: { ...e.anteriores, dietas: lista as Estado['anteriores']['dietas'] } }
+    : { ...e, treino: escolhido as Estado['treino'], anteriores: { ...e.anteriores, treinos: lista as Estado['anteriores']['treinos'] } }
+}
+
+export const gerarBackup = (estado: Estado): Backup => ({
+  tipo: 'backup',
+  versao: 1,
+  exportadoEm: new Date().toISOString(),
+  estado,
+})
 
 export const estadoVazio = (): Estado => ({
   dieta: null,

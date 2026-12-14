@@ -11,6 +11,7 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'], // fontes também offline
+        importScripts: ['compartilhar.js'], // recebe arquivos do Compartilhar (Android)
         runtimeCaching: [
           {
             // GIFs dos exercícios: guardados no aparelho na primeira vez que carregam.
@@ -38,6 +39,13 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // aparece no Compartilhar do Android: WhatsApp > arquivo > Compartilhar > Academia
+        share_target: {
+          action: '/academia-das-maravilhas/compartilhar',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'arquivo', accept: ['application/json', 'text/plain', 'application/octet-stream', '.json'] }] },
+        },
       },
     }),
   ],

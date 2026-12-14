@@ -60,6 +60,12 @@ describe('lerArquivo', () => {
     expect(e).toMatch(/dias › segunda/)
   })
 
+  it('treino: dia sem exercícios explica o formato', () => {
+    const t = JSON.parse(ler('treino.exemplo.json'))
+    t.dias.sexta = { titulo: 'B' }
+    expect(erros(t)).toEqual(['dias › sexta: cada dia precisa de "titulo" e "exercicios", ou ser { "descanso": true }'])
+  })
+
   it('treino: exercício fora do catálogo', () => {
     const t = JSON.parse(ler('treino.exemplo.json'))
     t.dias.terca.exercicios[1].id = 'naoexiste'
