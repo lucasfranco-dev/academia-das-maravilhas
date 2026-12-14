@@ -1,0 +1,286 @@
+/* Faixa da semana */
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0 calc(var(--margem) * -0.5) 24px;
+}
+
+.semana button {
+  position: relative;
+  height: 44px;
+  font-size: var(--t-s);
+  font-weight: 500;
+  text-align: center;
+  border-radius: 10px;
+}
+
+.semana button.descanso {
+  color: var(--tinta-3);
+}
+
+.semana button[aria-pressed='true'] {
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.semana button[data-hoje]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+
+.treino .topo .dia {
+  font-size: var(--t-s);
+  margin-bottom: 2px;
+}
+
+.salvo {
+  margin-top: 6px;
+  font-size: var(--t-s);
+  font-weight: 500;
+  color: var(--acento);
+}
+
+/* Exercício */
+.exercicio {
+  padding: 20px 0 8px;
+  border-top: 1px solid var(--linha);
+}
+
+.exercicio .cab {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.gif {
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  background: #fff; /* os GIFs têm fundo branco: o quadro também, nos dois temas */
+  overflow: hidden;
+}
+
+.gif img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.exercicio h2 {
+  font-size: var(--t-m);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.prescricao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: var(--t-s);
+}
+
+.prescricao > .num {
+  color: var(--tinta);
+  font-weight: 500;
+  font-size: var(--t-m);
+  line-height: 1.2;
+}
+
+.obs {
+  margin-top: 6px;
+  font-size: var(--t-s);
+  color: var(--tinta-2);
+}
+
+/* Tabela de séries (Série · Anterior · kg · Reps · ✓) */
+.series {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-m);
+}
+
+.series th {
+  padding: 4px 0;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  color: var(--tinta-3);
+  text-align: left;
+}
+
+.series th:nth-child(n + 3),
+.series td:nth-child(n + 3) {
+  text-align: center;
+}
+
+.series th:nth-child(1) {
+  width: 44px;
+}
+.series th:nth-child(3),
+.series th:nth-child(4) {
+  width: 64px;
+}
+.series th:nth-child(5) {
+  width: 52px;
+}
+
+.series td {
+  padding: 3px 0;
+}
+
+.series td:nth-child(2) {
+  font-size: var(--t-s);
+}
+
+.series input {
+  width: 56px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: var(--t-m);
+  text-align: center;
+}
+
+.series input::placeholder {
+  color: var(--tinta-3);
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--superficie);
+  color: var(--tinta-3);
+  transition: background 140ms, color 140ms, transform 140ms;
+}
+
+.check:active {
+  transform: scale(0.92);
+}
+
+.check[aria-pressed='true'] {
+  background: var(--acento);
+  color: var(--superficie);
+}
+
+.series tr[data-feito] input {
+  background: var(--acento-suave);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.finalizar {
+  margin-top: 28px;
+}
+
+.finalizar:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Timer de descanso: flutua acima das abas */
+.descanso-barra {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--abas) + env(safe-area-inset-bottom) + 10px);
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 8px 0 18px;
+  border-radius: 16px;
+  background: var(--acento);
+  color: #fff;
+  overflow: hidden;
+  max-width: 616px;
+  margin: 0 auto;
+}
+
+.descanso-barra .progresso {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.14);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+.descanso-barra .rotulo {
+  font-size: var(--t-s);
+  opacity: 0.85;
+}
+
+.descanso-barra .tempo {
+  flex: 1;
+  margin-left: 10px;
+  font-size: var(--t-xl);
+  font-weight: 500;
+}
+
+.descanso-barra button {
+  position: relative;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: var(--t-s);
+}
+
+.descanso-barra button:active {
+  background: rgb(255 255 255 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  .descanso-barra {
+    color: #0f1430;
+  }
+}
+
+/* GIF ampliado */
+.ampliado img {
+  display: block;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  margin: 0 auto 16px;
+  border-radius: var(--raio);
+  background: #fff;
+  object-fit: contain;
+}
+
+.ampliado dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  font-size: var(--t-s);
+}
+
+.ampliado dt {
+  color: var(--tinta-2);
+}
+
+.ampliado dd {
+  margin: 0;
+}

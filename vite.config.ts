@@ -9,7 +9,22 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] }, // fontes também offline
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'], // fontes também offline
+        runtimeCaching: [
+          {
+            // GIFs dos exercícios: guardados no aparelho na primeira vez que carregam.
+            // ponytail: respostas opacas (CDN sem CORS) contam mais na cota; ok para ~100 exercícios.
+            urlPattern: ({ url }) => url.hostname === 'static.exercisedb.dev',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gifs',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 400 },
+            },
+          },
+        ],
+      },
       manifest: {
         name: 'Academia das Maravilhas',
         short_name: 'Academia',

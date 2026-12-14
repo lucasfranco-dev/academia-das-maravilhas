@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks'
+import type { Estado } from './formatos'
 import { carregar, salvar } from './estado'
 import { Dieta } from './telas/dieta'
+import { Treino } from './telas/treino'
 import { Icone } from './ui'
 
 const ABAS = [
@@ -12,8 +14,9 @@ const ABAS = [
 type Aba = (typeof ABAS)[number]['id']
 
 export function App() {
-  const [estado] = useState(carregar)
+  const [estado, setEstado] = useState(carregar)
   const [aba, setAba] = useState<Aba>(() => (sessionStorage.getItem('aba') as Aba) || 'dieta')
+  const atualizar = (f: (e: Estado) => Estado) => setEstado(f)
 
   useEffect(() => salvar(estado), [estado])
   useEffect(() => {
@@ -27,10 +30,11 @@ export function App() {
   return (
     <>
       {aba === 'dieta' && <Dieta dieta={estado.dieta} />}
-      {aba !== 'dieta' && (
+      {aba === 'treino' && <Treino estado={estado} atualizar={atualizar} />}
+      {aba === 'progresso' && (
         <main class="tela">
           <header class="topo">
-            <h1>{ABAS.find((a) => a.id === aba)!.nome}</h1>
+            <h1>Progresso</h1>
           </header>
           <p class="mudo">Em construção.</p>
         </main>
