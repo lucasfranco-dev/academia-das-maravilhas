@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import './abertura.css'
 
-const DURACAO = 2600 // ms; um toque pula
+const DURACAO = 3600 // ms; um toque pula
 
 /** Abertura ao abrir o app: a anilha do ícone rebolando, no espírito da Academia das Maravilhas. */
 export function Abertura({ fim }: { fim: () => void }) {
