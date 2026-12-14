@@ -26,3 +26,4 @@ dist-ssr
 # Dados pessoais (não publicar: repositório é público)
 PLANO.md
 pessoal/
+.playwright-mcp/
