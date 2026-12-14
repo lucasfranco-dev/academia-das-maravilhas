@@ -7,6 +7,7 @@ import {
   formatarSerie,
   formatarTempo,
   hojeISO,
+  NOME_DIA,
   paraSessao,
   type Rascunho,
   type SerieRascunho,
@@ -17,9 +18,6 @@ import './treino.css'
 const CHAVE = 'academia:rascunho'
 const ROTULO: Record<DiaSemana, string> = {
   segunda: 'seg', terca: 'ter', quarta: 'qua', quinta: 'qui', sexta: 'sex', sabado: 'sáb', domingo: 'dom',
-}
-const NOME_DIA: Record<DiaSemana, string> = {
-  segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado', domingo: 'Domingo',
 }
 const vazia = (): SerieRascunho => ({ kg: '', reps: '', feito: false })
 

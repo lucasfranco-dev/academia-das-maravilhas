@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import type { Estado } from './formatos'
 import { carregar, salvar } from './estado'
 import { Dieta } from './telas/dieta'
+import { Progresso } from './telas/progresso'
 import { Treino } from './telas/treino'
 import { Icone } from './ui'
 
@@ -31,14 +32,7 @@ export function App() {
     <>
       {aba === 'dieta' && <Dieta dieta={estado.dieta} />}
       {aba === 'treino' && <Treino estado={estado} atualizar={atualizar} />}
-      {aba === 'progresso' && (
-        <main class="tela">
-          <header class="topo">
-            <h1>Progresso</h1>
-          </header>
-          <p class="mudo">Em construção.</p>
-        </main>
-      )}
+      {aba === 'progresso' && <Progresso estado={estado} atualizar={atualizar} />}
 
       <nav class="abas" aria-label="Seções">
         {ABAS.map((a) => (

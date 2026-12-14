@@ -37,5 +37,20 @@ function exemplo(): Estado {
     if (r.ok && r.arquivo.tipo === 'dieta') e.dieta = r.arquivo.dados
     if (r.ok && r.arquivo.tipo === 'treino') e.treino = r.arquivo.dados
   }
+  // histórico fictício de 4 semanas, para ver os gráficos
+  const dia = (n: number) => new Date(Date.now() - n * 86_400_000).toLocaleDateString('sv-SE')
+  for (const n of [27, 25, 22, 20, 18, 15, 13, 11, 8, 6, 4, 1])
+    e.pesagens.push({ data: dia(n), kg: Math.round((84 - (27 - n) * 0.09 + ((n * 7) % 5) * 0.15) * 10) / 10 })
+  ;[28, 21, 14, 7].forEach((n, i) =>
+    e.sessoes.push({
+      data: dia(n),
+      dia: 'segunda',
+      treino: 'Treino exemplo',
+      exercicios: [
+        { id: 'EIeI8Vf', series: [{ kg: 36 + i * 2, reps: 10 }, { kg: 36 + i * 2, reps: 9 }] },
+        { id: 'dU605di', series: [{ kg: 20 + i, reps: 12 }] },
+      ],
+    }),
+  )
   return e
 }
