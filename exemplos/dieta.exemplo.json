@@ -1,0 +1,101 @@
+{
+  "tipo": "dieta",
+  "versao": 1,
+  "nome": "Dieta exemplo",
+  "criadaEm": "2026-12-14",
+  "metas": {
+    "kcal": 2150,
+    "proteinaG": 175,
+    "aguaL": 3,
+    "pesoSemanalKg": { "min": -0.8, "max": -0.4 }
+  },
+  "refeicoes": [
+    {
+      "nome": "Pré-treino",
+      "inicio": "05:15",
+      "fim": "05:30",
+      "itens": [
+        { "alimento": "Pão francês", "quantidade": "1 unidade (50 g)", "troca": "pao" },
+        { "alimento": "Doce de leite ou mel", "quantidade": "20 g (1 colher de sopa rasa)", "troca": "doce" },
+        { "alimento": "Café coado", "quantidade": "1–2 xícaras" }
+      ]
+    },
+    {
+      "nome": "Café pós-treino",
+      "inicio": "07:15",
+      "fim": "08:00",
+      "itens": [
+        { "alimento": "Ovos inteiros", "quantidade": "3 unidades", "troca": "ovos" },
+        { "alimento": "Pão francês", "quantidade": "1 unidade (50 g)", "troca": "pao" },
+        { "alimento": "Fruta", "quantidade": "1 unidade", "troca": "fruta" },
+        { "alimento": "Whey com água", "quantidade": "1 scoop (30 g)" }
+      ]
+    },
+    {
+      "nome": "Almoço",
+      "inicio": "11:00",
+      "itens": [
+        { "alimento": "Arroz", "quantidade": "200 g (~8 colheres de sopa cheias)", "troca": "arroz" },
+        { "alimento": "Feijão", "quantidade": "1 concha média (100 g)", "troca": "feijao" },
+        { "alimento": "Peito de frango grelhado", "quantidade": "150 g", "troca": "frango" },
+        { "alimento": "Salada e legumes", "quantidade": "À vontade" },
+        { "alimento": "Azeite", "quantidade": "1 colher de sopa (10 ml)" }
+      ]
+    },
+    {
+      "nome": "Jantar",
+      "inicio": "18:30",
+      "fim": "19:00",
+      "itens": [
+        { "alimento": "Arroz ou macarrão", "quantidade": "200 g de arroz ou 250 g de macarrão", "troca": "arroz" },
+        { "alimento": "Feijão", "quantidade": "1 concha média (100 g)", "troca": "feijao" },
+        { "alimento": "Carne magra (patinho, alcatra, peixe)", "quantidade": "150 g" },
+        { "alimento": "Salada e legumes", "quantidade": "À vontade" },
+        { "alimento": "Azeite", "quantidade": "1 colher de chá (5 ml)" }
+      ]
+    }
+  ],
+  "trocas": {
+    "arroz": { "base": "Arroz 200 g", "opcoes": ["Macarrão 250 g", "Batata inglesa 450 g", "Mandioca 200 g"] },
+    "frango": { "base": "Frango 150 g", "opcoes": ["Patinho ou alcatra 120 g", "Peixe branco 200 g", "Lombo suíno 130 g"] },
+    "feijao": { "base": "Feijão 100 g", "opcoes": ["Lentilha 100 g", "Grão-de-bico 100 g", "Ervilha 100 g"] },
+    "pao": { "base": "Pão francês 50 g", "opcoes": ["2 fatias de pão de forma integral", "Tapioca (40 g de goma)", "Cuscuz 100 g"] },
+    "fruta": { "base": "1 banana", "opcoes": ["1 maçã", "1 fatia média de mamão", "1 laranja", "1 xícara de morango"] },
+    "doce": { "base": "Doce de leite 20 g", "opcoes": ["Pasta de amendoim 15 g", "Geleia 25 g", "Mel 20 g"] },
+    "ovos": {
+      "base": "3 ovos",
+      "opcoes": [
+        "1 ovo → pasta de amendoim 15 g no pão",
+        "3 ovos → frango desfiado 100 g (~5 colheres de sopa) + 1 colher de sopa de requeijão light (opcional)"
+      ]
+    }
+  },
+  "orientacoes": [
+    {
+      "titulo": "Água: ~3 L por dia",
+      "texto": "Distribua ao longo do dia como preferir. Pare por volta das 19:00, 2 horas antes de dormir; depois disso, só goles se tiver sede.\n\nEm dias muito quentes, beba mais 0,5–1 L. Urina amarelo-clara indica que está bom."
+    },
+    {
+      "titulo": "Pré-treino alternativo",
+      "texto": "Banana batida com whey e água (o whey sai do café pós-treino), ou treino em jejum só com café e água, comendo o café pós-treino até 1 h depois."
+    },
+    {
+      "titulo": "Doce do dia",
+      "texto": "O pão com doce de leite do pré-treino. Se preferir o doce à noite, troque por até ~150 kcal: 25 g de chocolate, 1 bombom, 1 paçoca ou 1 picolé de fruta."
+    },
+    {
+      "titulo": "Refeição livre",
+      "texto": "1 vez por semana, substituindo a refeição daquele horário (pizza à noite = no lugar do jantar; churrasco no almoço = no lugar do almoço). As outras refeições do dia seguem normais, sem pular nada para compensar. No dia seguinte, volta ao cardápio."
+    },
+    {
+      "titulo": "Álcool",
+      "texto": "1 vez por semana, até 3–4 doses, no dia da refeição livre. Prefira destilado com refrigerante zero ou cerveja de menos calorias."
+    },
+    { "titulo": "Creatina", "texto": "3–5 g todo dia, em qualquer horário." },
+    {
+      "titulo": "Balança",
+      "texto": "Pese-se 3–4 vezes por semana, em jejum, e compare a média semanal. Meta: perder 0,4–0,8 kg por semana."
+    }
+  ],
+  "observacoes": ["Pesos de arroz, macarrão e carnes são do alimento pronto."]
+}
