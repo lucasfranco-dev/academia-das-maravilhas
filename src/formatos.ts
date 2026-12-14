@@ -155,6 +155,16 @@ const schemas = { dieta: dietaSchema, treino: treinoSchema, backup: backupSchema
 const caminho = (path: PropertyKey[]) =>
   path.map((p, i) => (typeof p === 'number' ? `[${p + 1}]` : (i ? ' › ' : '') + String(p))).join('')
 
+// Dia de treino ou de descanso: se uma das formas chegou claramente mais perto (menos erros),
+// mostra os erros dela (ex.: "exercicios[1] › series: campo obrigatório") em vez da mensagem geral.
+type Problema = { path: PropertyKey[]; message: string; code?: string; errors?: Problema[][] }
+function abrirUniao(i: Problema): Problema[] {
+  if (i.code !== 'invalid_union' || !i.errors?.length) return [i]
+  const [melhor, segundo] = [...i.errors].sort((a, b) => a.length - b.length)
+  if (segundo && melhor.length === segundo.length) return [i]
+  return melhor.flatMap((e) => abrirUniao({ ...e, path: [...i.path, ...e.path] }))
+}
+
 export function lerArquivo(conteudo: string): Resultado {
   let json: unknown
   try {
@@ -171,7 +181,7 @@ export function lerArquivo(conteudo: string): Resultado {
   if (!r.success)
     return {
       ok: false,
-      erros: r.error.issues.map((i) => (i.path.length ? `${caminho(i.path)}: ${i.message}` : i.message)),
+      erros: r.error.issues.flatMap(abrirUniao).map((i) => (i.path.length ? `${caminho(i.path)}: ${i.message}` : i.message)),
     }
   return { ok: true, arquivo: { tipo, dados: r.data } as Arquivo }
 }

@@ -56,3 +56,12 @@ if (repetidos.length) console.warn('nomes PT repetidos:', repetidos)
 
 writeFileSync(new URL('../src/catalogo.json', import.meta.url), JSON.stringify(catalogo, null, 0).replaceAll('},{', '},\n{'))
 console.log(`${catalogo.length} exercícios em src/catalogo.json`)
+
+// Versão para os agentes de treino: uma linha por exercício, fácil de buscar e de colar num chat.
+const csv = (v) => (/[;"\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v)
+const linhas = catalogo.map((c) => [c.id, c.nome, c.grupo, c.alvo, c.equip.join(', '), c.en].map(csv).join(';'))
+writeFileSync(
+  new URL('../agentes/catalogo-exercicios.csv', import.meta.url),
+  '﻿id;nome;grupo;musculo_alvo;equipamento;nome_ingles\n' + linhas.join('\n') + '\n',
+)
+console.log('agentes/catalogo-exercicios.csv atualizado')
