@@ -107,7 +107,7 @@ export function Ajustes({ estado, atualizar, pendente, limparPendente }: Props) 
             <dd>{estado.treino ? estado.treino.nome : <span class="mudo">Nenhum</span>}</dd>
           </div>
         </dl>
-        <input ref={entrada} type="file" class="oculto" tabIndex={-1} onChange={escolherArquivo} />
+        <input ref={entrada} type="file" class="oculto" tabIndex={-1} aria-label="Arquivo para importar" onChange={escolherArquivo} />
         <button class="botao primario" onClick={() => entrada.current?.click()}>Importar arquivo</button>
         <p class="nota mudo">Dieta, treino ou backup, no arquivo .json gerado pelo agente. Antes de trocar, o app mostra o que tem no arquivo.</p>
       </section>

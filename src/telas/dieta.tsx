@@ -54,6 +54,7 @@ export function Dieta({ dieta }: { dieta: TDieta | null }) {
 
   return (
     <main class="tela">
+      <span id="dica-trocas" class="oculto">Ver trocas</span>
       <header class="topo">
         <h1>{dieta.nome}</h1>
       </header>
@@ -89,7 +90,7 @@ export function Dieta({ dieta }: { dieta: TDieta | null }) {
                   return (
                     <li key={j}>
                       {it.troca ? (
-                        <button class="item" onClick={() => setTroca(it)} aria-label={`${it.alimento}, ${it.quantidade}. Ver trocas`}>
+                        <button class="item" onClick={() => setTroca(it)} aria-haspopup="dialog" aria-describedby="dica-trocas">
                           <span class="texto">{conteudo}</span>
                           <Icone.trocar />
                         </button>
