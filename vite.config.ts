@@ -9,13 +9,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
+      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] }, // fontes também offline
       manifest: {
         name: 'Academia das Maravilhas',
         short_name: 'Academia',
         lang: 'pt-BR',
         display: 'standalone',
-        background_color: '#141414',
-        theme_color: '#141414',
+        background_color: '#1d2321',
+        theme_color: '#eef0ee',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
