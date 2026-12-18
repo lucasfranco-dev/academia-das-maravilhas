@@ -193,6 +193,7 @@
 }
 
 /* Timer de descanso: flutua acima das abas */
+/* Barras de descanso (proposta e contagem): mesma altura, botões de 44 px, cores do acento */
 .descanso-barra {
   position: fixed;
   left: 12px;
@@ -201,23 +202,77 @@
   z-index: 11;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 56px;
-  padding: 0 8px 0 18px;
-  border-radius: 16px;
+  gap: 8px;
+  height: 64px;
+  padding: 10px;
+  border-radius: 18px;
   background: var(--acento);
   color: var(--acento-tinta);
   overflow: hidden;
   max-width: 616px;
   margin: 0 auto;
+  --vidro: rgb(255 255 255 / 0.16);
+  --vidro: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.descanso-barra > :not(.progresso) {
+  position: relative; /* acima da faixa de progresso */
 }
 
 .descanso-barra .progresso {
   position: absolute;
   inset: 0;
-  background: rgb(255 255 255 / 0.14);
+  background: var(--vidro);
   transform-origin: left;
   transition: transform 250ms linear;
+}
+
+.descanso-barra button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: var(--t-s);
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 120ms, opacity 120ms;
+}
+
+.descanso-barra button:active {
+  background: rgb(255 255 255 / 0.28);
+  background: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.descanso-barra button:disabled {
+  opacity: 0.35;
+}
+
+.descanso-barra .acao {
+  padding: 0 16px;
+  background: var(--vidro);
+}
+
+.descanso-barra .icone {
+  width: 44px;
+}
+
+.descanso-barra .tempo {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* contando */
+.descanso-barra .contagem {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-left: 8px;
 }
 
 .descanso-barra .rotulo {
@@ -225,24 +280,35 @@
   opacity: 0.85;
 }
 
-.descanso-barra .tempo {
+/* proposta: [ − 2:00 + ]  [ Iniciar descanso ]  × */
+.descanso-barra .passo {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--vidro);
+}
+
+.descanso-barra .passo button {
+  width: 40px;
+}
+
+.descanso-barra .passo .tempo {
+  min-width: 3.4em; /* cabe 10:00 sem o + andar */
+  text-align: center;
+}
+
+.descanso-barra .principal {
   flex: 1;
-  margin-left: 10px;
-  font-size: var(--t-xl);
-  font-weight: 500;
+  min-width: 0;
 }
 
-.descanso-barra button {
-  position: relative;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: var(--t-s);
-}
-
-.descanso-barra button:active {
-  background: rgb(255 255 255 / 0.18);
+@media (max-width: 359px) {
+  .descanso-barra .extra,
+  .descanso-barra .rotulo {
+    display: none;
+  }
 }
 
 /* GIF ampliado */
@@ -270,41 +336,4 @@
 
 .ampliado dd {
   margin: 0;
-}
-
-/* Proposta de descanso: ajusta o tempo e inicia */
-.descanso-barra.proposta {
-  padding: 0 6px;
-  gap: 2px;
-}
-
-.descanso-barra.proposta .tempo {
-  flex: 0 0 auto;
-  min-width: 4ch;
-  margin: 0;
-  text-align: center;
-}
-
-.descanso-barra.proposta .ajuste {
-  width: 44px;
-  padding: 0;
-  font-size: var(--t-xl);
-  font-weight: 500;
-}
-
-.descanso-barra.proposta .ajuste:disabled {
-  opacity: 0.4;
-}
-
-.descanso-barra.proposta .iniciar {
-  flex: 1;
-  margin-left: 6px;
-  background: rgb(255 255 255 / 0.18);
-}
-
-.descanso-barra.proposta .fechar {
-  width: 40px;
-  padding: 0;
-  display: grid;
-  place-items: center;
 }

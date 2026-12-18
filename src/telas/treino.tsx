@@ -244,18 +244,33 @@ export function Treino({ estado, atualizar }: Props) {
 
 // ---------- Timer de descanso ----------
 
+/** − e + desenhados (os caracteres ficam fora do centro, cada fonte de um jeito). */
+const Traco = ({ mais }: { mais?: boolean }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d={mais ? 'M5 12h14M12 5v14' : 'M5 12h14'} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+  </svg>
+)
+
 /** Depois de marcar a série: tempo sugerido, ajustável, que só conta quando a pessoa inicia. */
 function PropostaDescanso(props: { seg: number; mudar: (seg: number) => void; iniciar: () => void; fechar: () => void }) {
   const passo = (d: number) => props.mudar(Math.min(DESCANSO_MAX, Math.max(DESCANSO_MIN, props.seg + d)))
   return (
     <div class="descanso-barra proposta" role="group" aria-label="Descanso">
-      <button class="ajuste" aria-label="Menos 15 segundos" disabled={props.seg <= DESCANSO_MIN} onClick={() => passo(-15)}>−</button>
-      <span class="num tempo" aria-live="polite">{formatarTempo(props.seg)}</span>
-      <button class="ajuste" aria-label="Mais 15 segundos" disabled={props.seg >= DESCANSO_MAX} onClick={() => passo(15)}>+</button>
-      <button class="iniciar" onClick={props.iniciar}>Iniciar descanso</button>
-      <button class="fechar" aria-label="Sem descanso agora" onClick={props.fechar}>
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <div class="passo">
+        <button aria-label="Menos 15 segundos" disabled={props.seg <= DESCANSO_MIN} onClick={() => passo(-15)}>
+          <Traco />
+        </button>
+        <span class="num tempo" aria-live="polite">{formatarTempo(props.seg)}</span>
+        <button aria-label="Mais 15 segundos" disabled={props.seg >= DESCANSO_MAX} onClick={() => passo(15)}>
+          <Traco mais />
+        </button>
+      </div>
+      <button class="acao principal" onClick={props.iniciar}>
+        Iniciar<span class="extra">&nbsp;descanso</span>
+      </button>
+      <button class="icone" aria-label="Sem descanso agora" onClick={props.fechar}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
       </button>
     </div>
@@ -280,10 +295,12 @@ function Descanso(props: { fim: number; total: number; mais15: () => void; encer
   return (
     <div class="descanso-barra" role="timer" aria-live="off">
       <div class="progresso" style={{ transform: `scaleX(${Math.min(1, restante / props.total)})` }} />
-      <span class="rotulo">Descanso</span>
-      <span class="num tempo">{formatarTempo(restante)}</span>
-      <button onClick={props.mais15}>+15 s</button>
-      <button onClick={props.encerrar}>Pular</button>
+      <div class="contagem">
+        <span class="rotulo">Descanso</span>
+        <span class="num tempo">{formatarTempo(restante)}</span>
+      </div>
+      <button class="acao" onClick={props.mais15}>+15 s</button>
+      <button class="acao" onClick={props.encerrar}>Pular</button>
     </div>
   )
 }
