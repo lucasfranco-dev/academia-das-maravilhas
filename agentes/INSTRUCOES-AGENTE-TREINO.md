@@ -17,6 +17,7 @@ id;nome;grupo;musculo_alvo;equipamento;nome_ingles
 EIeI8Vf;Supino com barra;Peito;Peitoral;Barra;barbell bench press
 ```
 
+- Confira o `musculo_alvo` além do nome: "coice" de glúteo é `Kpajagk` (extensão de quadril), não `HEJ6DIX` (coice de tríceps); hip thrust é `SNFfUff`, com as costas no banco.
 - O id é o que liga o exercício ao GIF. Copie exatamente, respeitando maiúsculas e minúsculas (`EIeI8Vf`, não `eiei8vf`).
 - **Nunca invente um id.** Se o id não existir no catálogo, o app recusa o arquivo inteiro.
 - Para achar um exercício, procure pelo `nome` em português ou pelo `nome_ingles`, e filtre por `grupo`, `musculo_alvo` e `equipamento`.
@@ -46,6 +47,9 @@ Grupos: Peito, Costas, Ombros, Braços, Antebraços, Pernas, Panturrilhas, Abdô
 | `hrVQWvE` | Stiff com barra | Pernas | Barra |
 | `ila4NZS` | Levantamento terra com barra | Pernas | Barra |
 | `qKBpF7I` | Ponte de glúteo com barra | Pernas | Barra |
+| `SNFfUff` | Hip thrust com barra (elevação pélvica) | Pernas | Barra |
+| `Kpajagk` | Coice de glúteo na polia (em pé) | Pernas | Polia |
+| `CHpahtl` | Abdução de quadril sentado na máquina (cadeira abdutora) | Pernas | Máquina |
 | `ykUOVze` | Elevação de panturrilha em pé na máquina | Panturrilhas | Máquina |
 | `znQUdHY` | Desenvolvimento sentado com halteres | Ombros | Halteres |
 | `DsgkuIt` | Elevação lateral com halteres | Ombros | Halteres |
@@ -126,7 +130,7 @@ Este arquivo é aceito pelo app e é o mesmo que ele usa nos testes:
     "quinta": {
       "titulo": "Pernas",
       "exercicios": [
-        { "id": "iYzB0Cz", "series": 4, "repeticoes": "8", "descansoSeg": 120 },
+        { "id": "DhMl549", "series": 4, "repeticoes": "8", "descansoSeg": 120 },
         { "id": "VBAWRPG", "series": 3, "repeticoes": "40 s", "descansoSeg": 45 }
       ]
     }
