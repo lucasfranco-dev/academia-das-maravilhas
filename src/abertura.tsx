@@ -18,7 +18,7 @@ export function Abertura({ fim }: { fim: () => void }) {
       <div class="palco">
         <svg class="anilha" viewBox="0 0 512 512">
           <circle cx="256" cy="256" r="138" fill="none" stroke="#EEF0EE" stroke-width="52" />
-          <circle cx="256" cy="256" r="30" fill="#8F9DFF" />
+          <circle cx="256" cy="256" r="30" style={{ fill: 'var(--acento-abertura)' }} />
         </svg>
         <span class="chao" />
       </div>

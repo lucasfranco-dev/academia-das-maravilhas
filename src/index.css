@@ -1,7 +1,7 @@
 /* Tokens
    Barlow (família DIN, a letra de anilhas, máquinas e balanças) em toda a interface;
    Barlow Semi Condensed para os números que carregam a tela (horários, cargas, peso).
-   Um único acento (cobalto) e só para estado: agora, feito, contando. */
+   Um único acento (cobalto; rosa no celular da Anny) e só para estado: agora, feito, contando. */
 :root {
   color-scheme: light dark;
 
@@ -13,6 +13,8 @@
   --linha: #d9ddda;
   --acento: #2b3fcf;
   --acento-suave: #e3e7fb;
+  --acento-tinta: #ffffff; /* texto sobre o acento */
+  --acento-abertura: #8f9dff; /* a abertura é sempre escura */
   --perigo: #b3261e;
 
   --texto: 'Barlow', system-ui, sans-serif;
@@ -50,7 +52,23 @@
     --linha: #2c3134;
     --acento: #8f9dff;
     --acento-suave: #262c52;
+    --acento-tinta: #0f1430;
     --perigo: #ff8a80;
+  }
+}
+
+/* Perfil da Anny: os mesmos lugares, em rosa (contraste conferido nos dois temas) */
+:root[data-perfil='anny'] {
+  --acento: #b8235f;
+  --acento-suave: #fbe3ee;
+  --acento-abertura: #ff9cc4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-perfil='anny'] {
+    --acento: #ff9cc4;
+    --acento-suave: #4a2238;
+    --acento-tinta: #3a0d22;
   }
 }
 

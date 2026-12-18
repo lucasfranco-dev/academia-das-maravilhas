@@ -116,7 +116,7 @@
 }
 
 .abertura .refrao {
-  color: #8f9dff;
+  color: var(--acento-abertura);
   font-size: var(--t-m);
   font-weight: 500;
   opacity: 0;

@@ -206,7 +206,7 @@
   padding: 0 8px 0 18px;
   border-radius: 16px;
   background: var(--acento);
-  color: #fff;
+  color: var(--acento-tinta);
   overflow: hidden;
   max-width: 616px;
   margin: 0 auto;
@@ -243,12 +243,6 @@
 
 .descanso-barra button:active {
   background: rgb(255 255 255 / 0.18);
-}
-
-@media (prefers-color-scheme: dark) {
-  .descanso-barra {
-    color: #0f1430;
-  }
 }
 
 /* GIF ampliado */
