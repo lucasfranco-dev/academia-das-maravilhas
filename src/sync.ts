@@ -1,5 +1,5 @@
-// Recebimento automático: o app lê dieta.json e treino.json da pasta da pessoa num repositório
-// privado do GitHub (chave de só leitura guardada só no celular) e aplica quando o arquivo muda.
+// Nuvem: o app lê dieta.json e treino.json da pasta da pessoa num repositório privado do GitHub
+// (chave guardada só no celular) e aplica quando o arquivo muda. O progresso volta como backup.json.
 import { lerArquivo, type Arquivo, type Estado } from './formatos'
 import type { Rascunho } from './treino'
 
@@ -12,15 +12,25 @@ export type ConfigSync = {
   perfil: string // pasta no repositório
   shas: Partial<Record<(typeof TIPOS)[number], string>> // versão já aplicada de cada arquivo
   verificadoEm?: string // ISO
+  // ausente = este celular ainda não conferiu se já existe progresso na nuvem (não pode sobrescrever)
+  backup?: { sha: string | null; hash?: string; em?: string; erro?: string }
 }
 
 export const lerConfig = (): ConfigSync | null => JSON.parse(localStorage.getItem(CHAVE) ?? 'null')
-export const salvarConfig = (c: ConfigSync | null) => (c ? localStorage.setItem(CHAVE, JSON.stringify(c)) : localStorage.removeItem(CHAVE))
+export const salvarConfig = (c: ConfigSync | null) => {
+  if (c) localStorage.setItem(CHAVE, JSON.stringify(c))
+  else localStorage.removeItem(CHAVE)
+  dispatchEvent(new Event(CHAVE)) // Ajustes acompanha envios que terminam com a tela aberta
+}
+export const EVENTO_SYNC = CHAVE
 
 export class ErroSync extends Error {}
+class Conflito extends Error {} // o backup.json mudou desde a última vez: pega o sha atual
 
-async function api(token: string, caminho: string, bruto = false) {
+async function api(token: string, caminho: string, bruto = false, envio?: string) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminho}`, {
+    method: envio ? 'PUT' : 'GET',
+    body: envio,
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: bruto ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
@@ -29,6 +39,8 @@ async function api(token: string, caminho: string, bruto = false) {
     cache: 'no-store',
   })
   if (r.status === 401) throw new ErroSync('A chave não foi aceita pelo GitHub. Confira se copiou inteira e se ainda não expirou.')
+  if (envio && (r.status === 409 || r.status === 422)) throw new Conflito()
+  if (envio && r.status === 403) throw new ErroSync('A chave não tem permissão para salvar no repositório (precisa de Contents: Read and write).')
   if (r.status === 403 || r.status === 404) throw new ErroSync('A chave não dá acesso ao repositório academia-planos.')
   if (!r.ok) throw new ErroSync(`O GitHub respondeu com erro ${r.status}.`)
   return bruto ? r.text() : r.json()
@@ -76,4 +88,42 @@ export async function sincronizar(config: ConfigSync, estado: Estado, rascunho: 
   }
   res.config.verificadoEm = new Date().toISOString()
   return res
+}
+
+const pasta = (c: ConfigSync) => encodeURIComponent(c.perfil)
+
+async function shaDoBackup(c: ConfigSync) {
+  const itens = (await api(c.token, pasta(c))) as { name: string; sha: string }[]
+  return itens.find((i) => i.name === 'backup.json')?.sha ?? null
+}
+
+/** O backup.json da pessoa, se existir. */
+export async function lerBackupNuvem(c: ConfigSync): Promise<{ sha: string; texto: string } | null> {
+  const sha = await shaDoBackup(c)
+  return sha ? { sha, texto: await api(c.token, `${pasta(c)}/backup.json`, true) } : null
+}
+
+const base64 = (texto: string) => {
+  let b = ''
+  for (const byte of new TextEncoder().encode(texto)) b += String.fromCharCode(byte)
+  return btoa(b)
+}
+
+/** Grava o backup.json da pessoa; devolve o sha novo. */
+export async function enviarBackup(c: ConfigSync, texto: string, sha: string | null): Promise<string> {
+  const enviar = async (s: string | null) => {
+    const corpo = JSON.stringify({ message: `${c.perfil}: progresso`, content: base64(texto), ...(s && { sha: s }) })
+    return ((await api(c.token, `${pasta(c)}/backup.json`, false, corpo)) as { content: { sha: string } }).content.sha
+  }
+  try {
+    return await enviar(sha)
+  } catch (e) {
+    if (!(e instanceof Conflito)) throw e
+    return enviar(await shaDoBackup(c))
+  }
+}
+
+export async function resumo(texto: string) {
+  const h = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(texto))
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { aplicarArquivo, estadoVazio } from './estado'
 import { lerArquivo } from './formatos'
-import { sincronizar, type ConfigSync } from './sync'
+import { enviarBackup, ErroSync, lerBackupNuvem, sincronizar, type ConfigSync } from './sync'
 import type { Rascunho } from './treino'
 
 const texto = (f: string) => readFileSync(new URL(`../exemplos/${f}`, import.meta.url), 'utf8')
@@ -65,5 +65,45 @@ describe('sincronizar', () => {
     const r = await sincronizar(config, estadoVazio(), null)
     expect(r.aplicar).toEqual([])
     expect(r.mensagens).toHaveLength(1)
+  })
+})
+
+describe('backup na nuvem', () => {
+  // repositório com backup.json no sha "b2"; PUT com sha velho dá conflito, como no GitHub
+  function repo(status = 200) {
+    let atual = { sha: 'b2', conteudo: '{"velho":true}' }
+    const f = vi.fn(async (url: string, init?: RequestInit) => {
+      const caminho = url.split('/contents/')[1]
+      if (init?.method === 'PUT') {
+        if (status !== 200) return new Response('', { status })
+        const corpo = JSON.parse(init.body as string)
+        if (corpo.sha !== atual.sha) return new Response('', { status: 409 })
+        const bytes = Uint8Array.from(atob(corpo.content), (c) => c.charCodeAt(0))
+        atual = { sha: 'b3', conteudo: new TextDecoder().decode(bytes) }
+        return Response.json({ content: { sha: 'b3' } })
+      }
+      if (caminho === 'lucas') return Response.json([{ name: 'backup.json', sha: atual.sha }])
+      return new Response(atual.conteudo)
+    })
+    vi.stubGlobal('fetch', f)
+    return { f, atual: () => atual }
+  }
+
+  it('lê o backup existente', async () => {
+    repo()
+    expect(await lerBackupNuvem(config)).toEqual({ sha: 'b2', texto: '{"velho":true}' })
+  })
+
+  it('grava com acentos e, se o sha estiver velho, pega o atual e tenta de novo', async () => {
+    const r = repo()
+    expect(await enviarBackup(config, '{"nome":"Rosca Scott – pesagem"}', 'b1')).toBe('b3')
+    expect(r.atual().conteudo).toBe('{"nome":"Rosca Scott – pesagem"}')
+    expect(r.f).toHaveBeenCalledTimes(3) // PUT recusado, listagem, PUT
+  })
+
+  it('chave só de leitura dá um erro que explica', async () => {
+    repo(403)
+    await expect(enviarBackup(config, '{}', 'b2')).rejects.toThrow(ErroSync)
+    await expect(enviarBackup(config, '{}', 'b2')).rejects.toThrow('Read and write')
   })
 })

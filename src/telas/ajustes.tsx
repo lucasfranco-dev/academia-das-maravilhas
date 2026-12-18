@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { aplicarArquivo, gerarBackup, usarAnterior } from '../estado'
 import { DIAS, lerArquivo, type Estado, type Resultado } from '../formatos'
 import { dataCurta, diasEntre } from '../progresso'
-import { ErroSync, lerConfig, listarPerfis, salvarConfig, type ConfigSync } from '../sync'
+import { ErroSync, EVENTO_SYNC, lerConfig, listarPerfis, salvarConfig, type ConfigSync } from '../sync'
 import { CHAVE_RASCUNHO, hojeISO, NOME_DIA, type Rascunho } from '../treino'
 import { Folha } from '../ui'
 import './ajustes.css'
 
-const CHAVE_BACKUP = 'academia:ultimoBackup'
+export const CHAVE_BACKUP = 'academia:ultimoBackup'
 const LEMBRAR_BACKUP_DIAS = 14
 
 /** Há dados registrados e nenhum backup recente? (o iPhone pode limpar web apps parados) */
@@ -250,6 +250,9 @@ function baixar(arquivo: File) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+const quando = (iso: string) =>
+  `${dataCurta(hojeISO(new Date(iso)))}, ${new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+
 const nomePerfil = (p: string) => p.charAt(0).toUpperCase() + p.slice(1)
 
 /** Receber dieta e treino automaticamente do repositório privado. */
@@ -259,6 +262,11 @@ function Recebimento({ verificarPlanos }: { verificarPlanos: (manual?: boolean) 
   const [perfis, setPerfis] = useState<string[] | null>(null)
   const [msg, setMsg] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  useEffect(() => {
+    const atualizar = () => setConfig(lerConfig())
+    addEventListener(EVENTO_SYNC, atualizar)
+    return () => removeEventListener(EVENTO_SYNC, atualizar)
+  }, [])
 
   const conectar = async () => {
     setOcupado(true)
@@ -289,7 +297,7 @@ function Recebimento({ verificarPlanos }: { verificarPlanos: (manual?: boolean) 
   }
 
   const desconectar = () => {
-    if (!confirm('Parar de receber os planos automaticamente? Os planos atuais continuam no app.')) return
+    if (!confirm('Desconectar da nuvem? Os planos e o progresso continuam neste celular, mas param de sincronizar.')) return
     salvarConfig(null)
     setConfig(null)
     setMsg('')
@@ -297,15 +305,20 @@ function Recebimento({ verificarPlanos }: { verificarPlanos: (manual?: boolean) 
 
   return (
     <section>
-      <h2>Receber planos automaticamente</h2>
+      <h2>Planos e progresso na nuvem</h2>
       {config ? (
         <>
           <p>
-            Recebendo a dieta e o treino de <b>{nomePerfil(config.perfil)}</b>. O app confere sempre que é aberto.
+            Conectado como <b>{nomePerfil(config.perfil)}</b>. A dieta e o treino novos chegam sozinhos, e o progresso (cargas, pesagens e histórico) é salvo na nuvem.
           </p>
+          {config.backup?.erro ? (
+            <p class="nota alerta">O progresso não foi salvo: {config.backup.erro}</p>
+          ) : (
+            config.backup?.em && <p class="nota mudo">Progresso salvo na nuvem: {quando(config.backup.em)}.</p>
+          )}
           {config.verificadoEm && (
             <p class="nota mudo">
-              Última verificação: {dataCurta(hojeISO(new Date(config.verificadoEm)))}, {new Date(config.verificadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.
+              Planos conferidos: {quando(config.verificadoEm)}.
             </p>
           )}
           {msg && <p class="nota" role="status">{msg}</p>}
@@ -325,7 +338,7 @@ function Recebimento({ verificarPlanos }: { verificarPlanos: (manual?: boolean) 
       ) : (
         <>
           <p class="nota mudo">
-            Com a chave de acesso do repositório de planos, a dieta e o treino novos chegam sozinhos, sem importar arquivo. A chave fica guardada só neste celular.
+            Com a chave de acesso do repositório de planos, a dieta e o treino novos chegam sozinhos e o progresso fica salvo na nuvem. Num celular novo, o progresso volta sozinho. A chave fica guardada só neste celular.
           </p>
           <input
             class="campo"

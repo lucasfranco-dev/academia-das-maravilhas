@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Estado } from './formatos'
 import { Abertura } from './abertura'
-import { aplicarArquivo, carregar, salvar } from './estado'
-import { ErroSync, lerConfig, salvarConfig, sincronizar } from './sync'
-import { Ajustes, backupAtrasado } from './telas/ajustes'
+import { aplicarArquivo, carregar, gerarBackup, salvar } from './estado'
+import { lerArquivo } from './formatos'
+import { enviarBackup, ErroSync, lerBackupNuvem, lerConfig, resumo, salvarConfig, sincronizar } from './sync'
+import { Ajustes, backupAtrasado, CHAVE_BACKUP } from './telas/ajustes'
 import { Dieta } from './telas/dieta'
 import { Progresso } from './telas/progresso'
 import { Treino } from './telas/treino'
-import { CHAVE_RASCUNHO } from './treino'
+import { CHAVE_RASCUNHO, hojeISO } from './treino'
 import { Icone } from './ui'
 
 const ABAS = [
@@ -19,6 +20,8 @@ const ABAS = [
 
 type Aba = (typeof ABAS)[number]['id']
 
+const EXEMPLO = new URLSearchParams(location.search).has('exemplo')
+
 export function App() {
   const [estado, setEstado] = useState(carregar)
   const [aba, setAba] = useState<Aba>(() => (sessionStorage.getItem('aba') as Aba) || 'dieta')
@@ -28,36 +31,76 @@ export function App() {
   const atualizar = (f: (e: Estado) => Estado) => setEstado(f)
   const estadoAtual = useRef(estado)
   estadoAtual.current = estado
-  const verificando = useRef(false)
-
-  /** Busca planos novos no repositório; devolve o resumo para quem pediu (Ajustes). */
-  const verificarPlanos = async (manual = false): Promise<string> => {
-    const config = lerConfig()
-    if (!config || verificando.current || new URLSearchParams(location.search).has('exemplo')) return ''
-    if (!manual && config.verificadoEm && Date.now() - Date.parse(config.verificadoEm) < 60_000) return ''
-    verificando.current = true
-    try {
-      const rascunho = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null')
-      const r = await sincronizar(config, estadoAtual.current, rascunho)
-      if (r.aplicar.length) {
-        setEstado((e) => r.aplicar.reduce((x, a) => aplicarArquivo(x, a, null), e))
-        if (r.aplicar.some((a) => a.tipo === 'treino')) localStorage.removeItem(CHAVE_RASCUNHO)
-      }
-      salvarConfig(r.config)
-      if (r.mensagens.length && !manual) setAviso(r.mensagens.join(' ')) // no manual, Ajustes mostra
-      return r.mensagens.join(' ') || 'Tudo em dia.'
-    } catch (e) {
-      // automático e sem internet: fica quieto e tenta na próxima
-      if (!manual && !(e instanceof ErroSync)) return ''
-      const msg = e instanceof ErroSync ? e.message : 'Sem conexão com o GitHub agora.'
-      if (!manual) setAviso(msg)
-      return msg
-    } finally {
-      verificando.current = false
-    }
+  const fila = useRef<Promise<unknown>>(Promise.resolve())
+  /** Uma conversa com o GitHub por vez: planos e progresso mexem na mesma config. */
+  const naFila = <T,>(f: () => Promise<T>): Promise<T> => {
+    const p = fila.current.then(f, f)
+    fila.current = p.catch(() => {})
+    return p
   }
 
+  /** Busca planos novos no repositório; devolve o resumo para quem pediu (Ajustes). */
+  const verificarPlanos = (manual = false) =>
+    naFila(async (): Promise<string> => {
+      let config = lerConfig()
+      if (!config || EXEMPLO) return ''
+      if (!manual && config.verificadoEm && Date.now() - Date.parse(config.verificadoEm) < 60_000) return ''
+      try {
+        const mensagens: string[] = []
+        if (!config.backup) {
+          // primeiro contato deste celular: se ele está vazio, recupera o progresso da nuvem em vez de sobrescrever
+          const remoto = await lerBackupNuvem(config)
+          const e = estadoAtual.current
+          const lido = remoto && !e.sessoes.length && !e.pesagens.length ? lerArquivo(remoto.texto) : null
+          if (lido?.ok && lido.arquivo.tipo === 'backup') {
+            estadoAtual.current = lido.arquivo.dados.estado
+            setEstado(estadoAtual.current)
+            mensagens.push('Progresso recuperado da nuvem.')
+          }
+          config = { ...config, backup: { sha: remoto?.sha ?? null } }
+          salvarConfig(config)
+        }
+        const rascunho = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null')
+        const r = await sincronizar(config, estadoAtual.current, rascunho)
+        if (r.aplicar.length) {
+          setEstado((e) => r.aplicar.reduce((x, a) => aplicarArquivo(x, a, null), e))
+          if (r.aplicar.some((a) => a.tipo === 'treino')) localStorage.removeItem(CHAVE_RASCUNHO)
+        }
+        if (lerConfig()) salvarConfig(r.config) // não reconecta se desconectaram no meio
+        mensagens.push(...r.mensagens)
+        if (mensagens.length && !manual) setAviso(mensagens.join(' ')) // no manual, Ajustes mostra
+        return mensagens.join(' ') || 'Tudo em dia.'
+      } catch (e) {
+        // automático e sem internet: fica quieto e tenta na próxima
+        if (!manual && !(e instanceof ErroSync)) return ''
+        const msg = e instanceof ErroSync ? e.message : 'Sem conexão com o GitHub agora.'
+        if (!manual) setAviso(msg)
+        return msg
+      }
+    })
+
+  /** Guarda o estado inteiro (planos, treinos, pesagens) como backup.json na pasta da pessoa. */
+  const enviarProgresso = () =>
+    naFila(async () => {
+      const config = lerConfig()
+      if (!config?.backup || EXEMPLO) return
+      const e = estadoAtual.current
+      const hash = await resumo(JSON.stringify(e))
+      if (hash === config.backup.hash) return
+      try {
+        const sha = await enviarBackup(config, JSON.stringify(gerarBackup(e), null, 1), config.backup.sha)
+        if (lerConfig()) salvarConfig({ ...config, backup: { sha, hash, em: new Date().toISOString() } })
+        localStorage.setItem(CHAVE_BACKUP, hojeISO())
+      } catch (err) {
+        if (err instanceof ErroSync && lerConfig()) salvarConfig({ ...config, backup: { ...config.backup, erro: err.message } })
+      }
+    })
+
   useEffect(() => salvar(estado), [estado])
+  useEffect(() => {
+    const t = setTimeout(enviarProgresso, 30_000) // junta várias mudanças num envio só
+    return () => clearTimeout(t)
+  }, [estado])
   useEffect(() => {
     sessionStorage.setItem('aba', aba)
     scrollTo(0, 0)
@@ -68,8 +111,8 @@ export function App() {
     return () => clearTimeout(t)
   }, [aviso])
   useEffect(() => {
-    verificarPlanos()
-    const aoVoltar = () => document.visibilityState === 'visible' && verificarPlanos()
+    verificarPlanos().then(enviarProgresso)
+    const aoVoltar = () => (document.visibilityState === 'visible' ? verificarPlanos().then(enviarProgresso) : enviarProgresso())
     document.addEventListener('visibilitychange', aoVoltar)
     return () => document.removeEventListener('visibilitychange', aoVoltar)
   }, [])
