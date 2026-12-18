@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { aplicarArquivo, gerarBackup, usarAnterior } from '../estado'
 import { DIAS, lerArquivo, type Estado, type Resultado } from '../formatos'
 import { dataCurta, diasEntre } from '../progresso'
+import { ErroSync, lerConfig, listarPerfis, salvarConfig, type ConfigSync } from '../sync'
 import { CHAVE_RASCUNHO, hojeISO, NOME_DIA, type Rascunho } from '../treino'
 import { Folha } from '../ui'
 import './ajustes.css'
@@ -21,9 +22,10 @@ type Props = {
   atualizar: (f: (e: Estado) => Estado) => void
   pendente: string | null // arquivo recebido pelo "Compartilhar" (Android)
   limparPendente: () => void
+  verificarPlanos: (manual?: boolean) => Promise<string>
 }
 
-export function Ajustes({ estado, atualizar, pendente, limparPendente }: Props) {
+export function Ajustes({ estado, atualizar, pendente, limparPendente, verificarPlanos }: Props) {
   const entrada = useRef<HTMLInputElement>(null)
   const [previa, setPrevia] = useState<Resultado | null>(null)
   const [aviso, setAviso] = useState('')
@@ -111,6 +113,8 @@ export function Ajustes({ estado, atualizar, pendente, limparPendente }: Props) 
         <button class="botao primario" onClick={() => entrada.current?.click()}>Importar arquivo</button>
         <p class="nota mudo">Dieta, treino ou backup, no arquivo .json gerado pelo agente. Antes de trocar, o app mostra o que tem no arquivo.</p>
       </section>
+
+      <Recebimento verificarPlanos={verificarPlanos} />
 
       <section>
         <h2>Backup</h2>
@@ -244,4 +248,99 @@ function baixar(arquivo: File) {
   const a = Object.assign(document.createElement('a'), { href: url, download: arquivo.name })
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+const nomePerfil = (p: string) => p.charAt(0).toUpperCase() + p.slice(1)
+
+/** Receber dieta e treino automaticamente do repositório privado. */
+function Recebimento({ verificarPlanos }: { verificarPlanos: (manual?: boolean) => Promise<string> }) {
+  const [config, setConfig] = useState<ConfigSync | null>(lerConfig)
+  const [token, setToken] = useState('')
+  const [perfis, setPerfis] = useState<string[] | null>(null)
+  const [msg, setMsg] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+
+  const conectar = async () => {
+    setOcupado(true)
+    setMsg('')
+    try {
+      const p = await listarPerfis(token.trim())
+      if (!p.length) setMsg('O repositório ainda não tem nenhuma pasta de pessoa.')
+      setPerfis(p)
+    } catch (e) {
+      setMsg(e instanceof ErroSync ? e.message : 'Sem conexão com o GitHub agora.')
+    }
+    setOcupado(false)
+  }
+
+  const escolher = async (perfil: string) => {
+    salvarConfig({ token: token.trim(), perfil, shas: {} })
+    setConfig(lerConfig())
+    setPerfis(null)
+    setToken('')
+    await verificar()
+  }
+
+  const verificar = async () => {
+    setOcupado(true)
+    setMsg(await verificarPlanos(true))
+    setConfig(lerConfig())
+    setOcupado(false)
+  }
+
+  const desconectar = () => {
+    if (!confirm('Parar de receber os planos automaticamente? Os planos atuais continuam no app.')) return
+    salvarConfig(null)
+    setConfig(null)
+    setMsg('')
+  }
+
+  return (
+    <section>
+      <h2>Receber planos automaticamente</h2>
+      {config ? (
+        <>
+          <p>
+            Recebendo a dieta e o treino de <b>{nomePerfil(config.perfil)}</b>. O app confere sempre que é aberto.
+          </p>
+          {config.verificadoEm && (
+            <p class="nota mudo">
+              Última verificação: {dataCurta(hojeISO(new Date(config.verificadoEm)))}, {new Date(config.verificadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.
+            </p>
+          )}
+          {msg && <p class="nota" role="status">{msg}</p>}
+          <button class="botao" disabled={ocupado} onClick={verificar}>{ocupado ? 'Verificando…' : 'Verificar agora'}</button>
+          <button class="botao secundario" onClick={desconectar}>Desconectar</button>
+        </>
+      ) : perfis ? (
+        <>
+          <p>De quem é este celular?</p>
+          <div class="perfis">
+            {perfis.map((p) => (
+              <button key={p} class="botao" onClick={() => escolher(p)}>{nomePerfil(p)}</button>
+            ))}
+          </div>
+          {msg && <p class="nota alerta" role="status">{msg}</p>}
+        </>
+      ) : (
+        <>
+          <p class="nota mudo">
+            Com a chave de acesso do repositório de planos, a dieta e o treino novos chegam sozinhos, sem importar arquivo. A chave fica guardada só neste celular.
+          </p>
+          <input
+            class="campo"
+            type="password"
+            autocomplete="off"
+            spellcheck={false}
+            aria-label="Chave de acesso do GitHub"
+            placeholder="Chave de acesso (github_pat_…)"
+            value={token}
+            onInput={(e) => setToken(e.currentTarget.value)}
+          />
+          {msg && <p class="nota alerta" role="status">{msg}</p>}
+          <button class="botao primario" disabled={!token.trim() || ocupado} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar'}</button>
+        </>
+      )}
+    </section>
+  )
 }

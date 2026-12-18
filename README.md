@@ -45,6 +45,22 @@ Importe o arquivo novo do mesmo jeito. O plano antigo vai para **Ajustes → Pla
 
 Se o app recusar o arquivo, nada muda. Toque em **Copiar erros** e cole a mensagem para o agente corrigir.
 
+## Receber planos automaticamente
+
+Em vez de importar arquivos, a dieta e o treino podem chegar sozinhos. Eles ficam num repositório privado (`academia-planos`), com uma pasta por pessoa. O app confere essa pasta sempre que é aberto e aplica o que mudou. Se houver um treino em andamento, o treino novo só entra depois de **Finalizar treino**.
+
+Para ligar, uma vez em cada celular:
+
+1. No GitHub, crie uma chave de só leitura em [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new):
+   - **Repository access:** Only select repositories → `academia-planos`
+   - **Permissions → Contents:** Read-only
+   - **Expiration:** a mais longa disponível. Quando vencer, gere outra e conecte de novo.
+2. No app: **Ajustes → Receber planos automaticamente**, cole a chave, toque em **Conectar** e escolha de quem é o celular.
+
+A chave fica guardada só no celular e não vai no backup. Ela dá acesso apenas à leitura desse repositório.
+
+Para publicar um plano novo: `node scripts/publicar-plano.mjs <arquivo.json> <pessoa>`. O script valida o arquivo com as mesmas regras do app e só publica se estiver tudo certo.
+
 ## Backup
 
 Em **Ajustes → Exportar backup**, salve o arquivo em Arquivos, no Drive ou numa conversa. Para recuperar tudo, num celular novo ou depois de reinstalar, importe esse arquivo em **Importar arquivo**.

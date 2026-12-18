@@ -120,3 +120,26 @@
 .alerta {
   color: var(--perigo);
 }
+
+.ajustes .campo {
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0;
+  padding: 0 14px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.perfis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ajustes section > .botao + .botao.secundario {
+  margin-top: 4px;
+}
