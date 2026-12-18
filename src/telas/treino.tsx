@@ -3,6 +3,9 @@ import { DIAS, exercicioPorId, gifUrl, type DiaSemana, type Estado, type Exercic
 import {
   anterior,
   CHAVE_RASCUNHO,
+  DESCANSO_MAX,
+  DESCANSO_MIN,
+  DESCANSO_SUGERIDO,
   diaDaSemana,
   fecharRascunhoAntigo,
   formatarSerie,
@@ -76,7 +79,7 @@ export function Treino({ estado, atualizar }: Props) {
     const sessao = paraSessao(rascunho, dia, treino)
     if (!sessao) return
     atualizar((e) => ({ ...e, sessoes: [...e.sessoes, sessao] }))
-    setRascunho((r) => ({ ...r, dias: { ...r.dias, [dia]: undefined }, fimDescanso: undefined }))
+    setRascunho((r) => ({ ...r, dias: { ...r.dias, [dia]: undefined }, fimDescanso: undefined, propostaDescanso: undefined }))
     scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -125,7 +128,6 @@ export function Treino({ estado, atualizar }: Props) {
                 <h2>{cat.nome}</h2>
                 <p class="mudo prescricao">
                   <span class="num">{ex.series} × {ex.repeticoes}</span>
-                  {ex.descansoSeg ? <span>descanso <span class="num">{formatarTempo(ex.descansoSeg)}</span></span> : null}
                 </p>
                 {ex.obs && <p class="obs">{ex.obs}</p>}
               </div>
@@ -170,8 +172,8 @@ export function Treino({ estado, atualizar }: Props) {
                             if (s.feito) return mudarSerie(i, k, { feito: false })
                             prepararSom()
                             mudarSerie(i, k, { feito: true, kg: s.kg || phKg, reps: s.reps || phReps })
-                            const seg = ex.descansoSeg ?? 90
-                            if (seg) setRascunho((r) => ({ ...r, fimDescanso: Date.now() + seg * 1000, descansoTotal: seg }))
+                            // não começa sozinho: sugere o tempo e a pessoa ajusta antes de iniciar
+                            setRascunho((r) => ({ ...r, propostaDescanso: DESCANSO_SUGERIDO, fimDescanso: undefined }))
                           }}
                         >
                           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -192,6 +194,21 @@ export function Treino({ estado, atualizar }: Props) {
         <button class="botao primario finalizar" disabled={!algoFeito} onClick={finalizar}>
           Finalizar treino
         </button>
+      )}
+
+      {rascunho.propostaDescanso && !rascunho.fimDescanso && (
+        <PropostaDescanso
+          seg={rascunho.propostaDescanso}
+          mudar={(seg) => setRascunho((r) => ({ ...r, propostaDescanso: seg }))}
+          iniciar={() => {
+            prepararSom()
+            setRascunho((r) => {
+              const seg = r.propostaDescanso ?? DESCANSO_SUGERIDO
+              return { ...r, propostaDescanso: undefined, fimDescanso: Date.now() + seg * 1000, descansoTotal: seg }
+            })
+          }}
+          fechar={() => setRascunho((r) => ({ ...r, propostaDescanso: undefined }))}
+        />
       )}
 
       {rascunho.fimDescanso && (
@@ -226,6 +243,24 @@ export function Treino({ estado, atualizar }: Props) {
 }
 
 // ---------- Timer de descanso ----------
+
+/** Depois de marcar a série: tempo sugerido, ajustável, que só conta quando a pessoa inicia. */
+function PropostaDescanso(props: { seg: number; mudar: (seg: number) => void; iniciar: () => void; fechar: () => void }) {
+  const passo = (d: number) => props.mudar(Math.min(DESCANSO_MAX, Math.max(DESCANSO_MIN, props.seg + d)))
+  return (
+    <div class="descanso-barra proposta" role="group" aria-label="Descanso">
+      <button class="ajuste" aria-label="Menos 15 segundos" disabled={props.seg <= DESCANSO_MIN} onClick={() => passo(-15)}>−</button>
+      <span class="num tempo" aria-live="polite">{formatarTempo(props.seg)}</span>
+      <button class="ajuste" aria-label="Mais 15 segundos" disabled={props.seg >= DESCANSO_MAX} onClick={() => passo(15)}>+</button>
+      <button class="iniciar" onClick={props.iniciar}>Iniciar descanso</button>
+      <button class="fechar" aria-label="Sem descanso agora" onClick={props.fechar}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  )
+}
 
 function Descanso(props: { fim: number; total: number; mais15: () => void; encerrar: () => void }) {
   const [agora, setAgora] = useState(Date.now)

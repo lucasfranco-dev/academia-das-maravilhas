@@ -277,3 +277,40 @@
 .ampliado dd {
   margin: 0;
 }
+
+/* Proposta de descanso: ajusta o tempo e inicia */
+.descanso-barra.proposta {
+  padding: 0 6px;
+  gap: 2px;
+}
+
+.descanso-barra.proposta .tempo {
+  flex: 0 0 auto;
+  min-width: 4ch;
+  margin: 0;
+  text-align: center;
+}
+
+.descanso-barra.proposta .ajuste {
+  width: 44px;
+  padding: 0;
+  font-size: var(--t-xl);
+  font-weight: 500;
+}
+
+.descanso-barra.proposta .ajuste:disabled {
+  opacity: 0.4;
+}
+
+.descanso-barra.proposta .iniciar {
+  flex: 1;
+  margin-left: 6px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.descanso-barra.proposta .fechar {
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}

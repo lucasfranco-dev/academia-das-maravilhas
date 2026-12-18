@@ -72,7 +72,7 @@ const exercicio = z.strictObject({
   id: texto, // id do catalogo-exercicios.json
   series: z.int().min(1).max(20),
   repeticoes: texto, // "10", "8–12", "30 s", "até a falha"
-  descansoSeg: z.int().min(0).max(600).optional(),
+  descansoSeg: z.int().min(0).max(600).optional(), // ignorado: arquivos antigos ainda trazem; o descanso é escolhido no app
   obs: texto.optional(),
 })
 

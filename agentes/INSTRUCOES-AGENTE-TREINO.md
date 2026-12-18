@@ -94,11 +94,10 @@ Na ordem em que devem ser feitos.
 | `id` | sim | id do catálogo | `"EIeI8Vf"` |
 | `series` | sim | número inteiro de 1 a 20 | `4` |
 | `repeticoes` | sim | texto | `"10"`, `"8–12"`, `"40 s"`, `"até a falha"` |
-| `descansoSeg` | não | segundos, inteiro de 0 a 600 | `90` (sem o campo, o timer usa 90) |
 | `obs` | não | texto curto | `"Descida controlada, 2 s"` |
 
 - `repeticoes` é texto livre. Quando é um número só (`"10"`), o app já deixa esse valor sugerido no campo de repetições.
-- O timer de descanso começa sozinho quando a pessoa marca a série como feita.
+- Não mande tempo de descanso: ao marcar uma série, o app sugere 2 min e a pessoa ajusta antes de iniciar o timer. Se quiser orientar o descanso, escreva em `obs` (ex.: "Descanse mais no agachamento").
 - `obs` aparece embaixo do nome: use para técnica, cadência, carga sugerida ou a diferença em relação ao exercício pedido.
 
 ## Exemplo completo
@@ -115,23 +114,23 @@ Este arquivo é aceito pelo app e é o mesmo que ele usa nos testes:
     "segunda": {
       "titulo": "Peito e tríceps",
       "exercicios": [
-        { "id": "EIeI8Vf", "series": 4, "repeticoes": "8–10", "descansoSeg": 90, "obs": "Descida controlada, 2 s" },
-        { "id": "dU605di", "series": 3, "repeticoes": "12", "descansoSeg": 60 }
+        { "id": "EIeI8Vf", "series": 4, "repeticoes": "8–10", "obs": "Descida controlada, 2 s" },
+        { "id": "dU605di", "series": 3, "repeticoes": "12" }
       ]
     },
     "terca": {
       "titulo": "Costas e bíceps",
       "exercicios": [
-        { "id": "RVwzP10", "series": 4, "repeticoes": "10", "descansoSeg": 90 },
-        { "id": "25GPyDY", "series": 3, "repeticoes": "10–12", "descansoSeg": 60 }
+        { "id": "RVwzP10", "series": 4, "repeticoes": "10" },
+        { "id": "25GPyDY", "series": 3, "repeticoes": "10–12" }
       ]
     },
     "quarta": { "descanso": true, "titulo": "Descanso ativo: caminhada leve" },
     "quinta": {
       "titulo": "Pernas",
       "exercicios": [
-        { "id": "DhMl549", "series": 4, "repeticoes": "8", "descansoSeg": 120 },
-        { "id": "VBAWRPG", "series": 3, "repeticoes": "40 s", "descansoSeg": 45 }
+        { "id": "DhMl549", "series": 4, "repeticoes": "8" },
+        { "id": "VBAWRPG", "series": 3, "repeticoes": "40 s" }
       ]
     }
   }
@@ -144,7 +143,7 @@ Este arquivo é aceito pelo app e é o mesmo que ele usa nos testes:
 - [ ] Data `AAAA-MM-DD`
 - [ ] Dias com as chaves certas (`terca` e `sabado`, sem acento)
 - [ ] Todo id copiado do catálogo, com maiúsculas e minúsculas certas
-- [ ] `series` e `descansoSeg` como números inteiros; `repeticoes` como texto (entre aspas)
+- [ ] `series` como número inteiro; `repeticoes` como texto (entre aspas)
 - [ ] Nenhum campo fora da lista acima; nenhum texto vazio
 - [ ] JSON válido (aspas duplas, sem vírgula no fim, sem comentários)
 

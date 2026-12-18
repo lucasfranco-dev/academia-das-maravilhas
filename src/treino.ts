@@ -6,9 +6,14 @@ export type SerieRascunho = { kg: string; reps: string; feito: boolean }
 export type Rascunho = {
   data: string
   dias: Partial<Record<DiaSemana, SerieRascunho[][]>>
+  propostaDescanso?: number // segundos: série marcada, esperando a pessoa ajustar e iniciar
   fimDescanso?: number // timestamp em ms
   descansoTotal?: number // segundos
 }
+
+export const DESCANSO_SUGERIDO = 120
+export const DESCANSO_MIN = 15
+export const DESCANSO_MAX = 600
 
 export const CHAVE_RASCUNHO = 'academia:rascunho'
 
